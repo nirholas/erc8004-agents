@@ -60,6 +60,16 @@ export function createAuthMiddleware(config: AuthConfig) {
         const decoded = JSON.parse(Buffer.from(token, 'base64').toString());
         const { address, agentId, timestamp, signature } = decoded;
 
+        if (
+          typeof address !== 'string' ||
+          typeof signature !== 'string' ||
+          typeof timestamp !== 'number' ||
+          !Number.isFinite(timestamp) ||
+          !Number.isSafeInteger(agentId)
+        ) {
+          return c.json({ error: 'Invalid authentication token' }, 401);
+        }
+
         // Check timestamp (5 minute window)
         if (Math.abs(Date.now() / 1000 - timestamp) > 300) {
           return c.json({ error: 'Token expired' }, 401);

@@ -5,6 +5,7 @@
  */
 
 import type { Context, Next } from 'hono';
+import { getConnInfo } from '@hono/node-server/conninfo';
 import { ReputationManager } from '../protocols/erc8004/reputation.js';
 
 export interface RateLimitConfig {
@@ -18,6 +19,13 @@ export interface RateLimitConfig {
   windowMs?: number;
   /** Chain for reputation lookups */
   chain: string;
+  /**
+   * Trust `X-Forwarded-For` / `X-Real-IP` to identify anonymous clients.
+   * Enable only behind a proxy that overwrites these headers; otherwise any
+   * caller can pick a fresh identity per request and bypass the limit.
+   * Default: false (the socket address is used).
+   */
+  trustProxy?: boolean;
 }
 
 interface RateLimitEntry {
@@ -35,7 +43,7 @@ export function createRateLimitMiddleware(config: RateLimitConfig) {
   const reputationCache = new Map<string, { score: number; expiry: number }>();
 
   // Periodic cleanup
-  setInterval(() => {
+  const cleanup = setInterval(() => {
     const now = Date.now();
     for (const [key, entry] of entries) {
       if (entry.resetAt < now) entries.delete(key);
@@ -44,10 +52,11 @@ export function createRateLimitMiddleware(config: RateLimitConfig) {
       if (cache.expiry < now) reputationCache.delete(key);
     }
   }, windowMs);
+  cleanup.unref();
 
   return async (c: Context, next: Next) => {
     // Get client identifier (agent address or IP)
-    const clientId = getClientId(c);
+    const clientId = getClientId(c, config.trustProxy === true);
     const now = Date.now();
 
     // Get or create rate limit entry
@@ -131,7 +140,7 @@ async function calculateLimit(
 /**
  * Extract client identifier from request.
  */
-function getClientId(c: Context): string {
+function getClientId(c: Context, trustProxy: boolean): string {
   // Prefer authenticated agent address
   const auth = c.get('authenticatedAgent') as { address?: string } | undefined;
   if (auth?.address) return auth.address;
@@ -140,10 +149,17 @@ function getClientId(c: Context): string {
   const payment = c.get('x402Payment') as { payer?: string } | undefined;
   if (payment?.payer) return payment.payer;
 
-  // Fall back to IP
-  return (
-    c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ??
-    c.req.header('x-real-ip') ??
-    'unknown'
-  );
+  if (trustProxy) {
+    const forwarded = c.req.header('x-forwarded-for')?.split(',')[0]?.trim();
+    const proxied = forwarded || c.req.header('x-real-ip');
+    if (proxied) return proxied;
+  }
+
+  try {
+    const address = getConnInfo(c).remote.address;
+    if (address) return address;
+  } catch {
+    // No socket info outside the Node adapter
+  }
+  return 'unknown';
 }
