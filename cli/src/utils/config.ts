@@ -41,10 +41,11 @@ export function loadConfig(): CliConfig {
  */
 export function saveConfig(config: CliConfig): void {
   if (!fs.existsSync(CONFIG_DIR)) {
-    fs.mkdirSync(CONFIG_DIR, { recursive: true });
+    fs.mkdirSync(CONFIG_DIR, { recursive: true, mode: 0o700 });
   }
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2));
-  // Restrict permissions on config file (contains private key)
+  // Create the file private from the first byte; chmod also tightens a file
+  // written by an older version with default permissions.
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2), { mode: 0o600 });
   fs.chmodSync(CONFIG_FILE, 0o600);
 }
 
