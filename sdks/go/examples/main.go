@@ -59,8 +59,8 @@ func main() {
 			Name:        "My Go Agent",
 			Description: "An AI agent registered via the Go SDK",
 			Services: []erc8004.AgentService{
-				{Name: "A2A", Endpoint: "https://my-agent.example.com/a2a"},
-				{Name: "MCP", Endpoint: "https://my-agent.example.com/mcp"},
+				{Type: "A2A", URL: "https://my-agent.example.com/a2a"},
+				{Type: "MCP", URL: "https://my-agent.example.com/mcp"},
 			},
 		})
 		if err != nil {
