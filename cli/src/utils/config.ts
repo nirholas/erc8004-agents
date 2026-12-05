@@ -12,7 +12,6 @@ const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
 
 export interface CliConfig {
   defaultChain: string;
-  privateKey?: string;
   customRpcUrls: Record<string, string>;
 }
 

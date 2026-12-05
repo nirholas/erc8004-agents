@@ -37,7 +37,7 @@ program
   .option('-n, --name <name>', 'Agent name')
   .option('-d, --desc <description>', 'Agent description')
   .option('-c, --chain <chain>', 'Chain (bsc-testnet, bsc-mainnet, eth-sepolia, eth-mainnet)')
-  .option('-k, --key <privateKey>', 'Private key (or set ERC8004_PRIVATE_KEY env)')
+  .option('-k, --key <privateKey>', 'Private key (visible in the process list and shell history; prefer ERC8004_PRIVATE_KEY or the prompt)')
   .option('-u, --uri <uri>', 'Agent URI (HTTPS URL or will generate data URI)')
   .action(registerCommand);
 
@@ -71,7 +71,7 @@ program
   .description('Update agent URI')
   .option('-u, --uri <uri>', 'New URI')
   .option('-c, --chain <chain>', 'Chain')
-  .option('-k, --key <privateKey>', 'Private key')
+  .option('-k, --key <privateKey>', 'Private key (visible in the process list and shell history; prefer ERC8004_PRIVATE_KEY or the prompt)')
   .action(updateCommand);
 
 // Reputation
