@@ -1,6 +1,7 @@
 /** Fetch and parse agent metadata from URIs. */
 
 import type { AgentRecord } from "../storage/database.js";
+import { safeFetchText } from "../utils/safe-fetch.js";
 
 interface AgentMetadataJSON {
   type?: string;
@@ -29,22 +30,15 @@ export async function fetchAgentMetadata(uri: string): Promise<AgentMetadataJSON
     }
 
     if (uri.startsWith("https://") || uri.startsWith("http://")) {
-      const response = await fetch(uri, {
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!response.ok) return null;
-      return (await response.json()) as AgentMetadataJSON;
+      const body = await safeFetchText(uri, { headers: { Accept: "application/json" }, timeoutMs: 10_000 });
+      return body === null ? null : (JSON.parse(body) as AgentMetadataJSON);
     }
 
     if (uri.startsWith("ipfs://")) {
-      const cid = uri.slice("ipfs://".length);
-      const gateway = `https://ipfs.io/ipfs/${cid}`;
-      const response = await fetch(gateway, {
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (!response.ok) return null;
-      return (await response.json()) as AgentMetadataJSON;
+      const cid = uri.slice("ipfs://".length).replace(/^ipfs\//, "");
+      if (!/^[A-Za-z0-9]+(?:\/[A-Za-z0-9._-]+)*$/.test(cid)) return null;
+      const body = await safeFetchText(`https://ipfs.io/ipfs/${cid}`, { timeoutMs: 15_000 });
+      return body === null ? null : (JSON.parse(body) as AgentMetadataJSON);
     }
 
     return null;
