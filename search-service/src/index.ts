@@ -14,7 +14,7 @@ import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
-import { createServer } from "http";
+import type { Server } from "http";
 
 import { AgentDatabase } from "./storage/database.js";
 import { Cache } from "./storage/cache.js";
@@ -75,7 +75,7 @@ async function main(): Promise<void> {
 
   // ── Start HTTP + WebSocket server ─────────────────────────────────
 
-  const server = createServer(serve({ fetch: app.fetch, port: PORT }).server);
+  const server = serve({ fetch: app.fetch, port: PORT }) as Server;
   feed.attach(server);
 
   console.log(`  🌐 HTTP  → http://localhost:${PORT}`);
