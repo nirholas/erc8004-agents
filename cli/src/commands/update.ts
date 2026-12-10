@@ -21,7 +21,7 @@ export async function updateCommand(tokenId: string, options: UpdateOptions): Pr
   field('Chain', `${chain.name} (${chain.chainId})`);
 
   // Get private key
-  const privateKey = options.key || process.env.ERC8004_PRIVATE_KEY;
+  let privateKey = options.key || process.env.ERC8004_PRIVATE_KEY;
   if (!privateKey) {
     const { key } = await inquirer.prompt([
       {
@@ -36,14 +36,14 @@ export async function updateCommand(tokenId: string, options: UpdateOptions): Pr
       printError('Private key is required');
       return;
     }
-    options.key = key;
+    privateKey = key;
   }
 
   const provider = new ethers.JsonRpcProvider(chain.rpcUrl, {
     name: chain.name,
     chainId: chain.chainId,
   });
-  const wallet = new ethers.Wallet(options.key as string, provider);
+  const wallet = new ethers.Wallet(privateKey as string, provider);
   const contract = new ethers.Contract(chain.contracts.identity, IDENTITY_ABI, wallet);
 
   // Verify ownership

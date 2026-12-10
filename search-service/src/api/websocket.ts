@@ -19,7 +19,7 @@ export class AgentFeed {
 
   /** Attach WebSocket server to an HTTP server. */
   attach(server: Server, path = "/api/feed"): void {
-    this.wss = new WebSocketServer({ server, path });
+    this.wss = new WebSocketServer({ server, path, maxPayload: 1024 });
 
     this.wss.on("connection", (ws) => {
       this.clients.add(ws);

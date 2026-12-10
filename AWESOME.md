@@ -17,7 +17,7 @@
 
 - [ERC-8004 Standard](https://eips.ethereum.org/EIPS/eip-8004) — EIP specification for Agent Identity
 - [Agent Creator dApp](https://erc8004.xyz) — Register agents on-chain via web UI
-- [GitHub Repository](https://github.com/nirholas/erc8004-agent-creator) — Source code and SDKs
+- [GitHub Repository](https://github.com/Sperax/erc8004-agents) — Source code and SDKs
 
 ## SDKs & Libraries
 
@@ -60,7 +60,7 @@ Agents registered via ERC-8004 on supported chains:
 
 ## Community
 
-- [GitHub Discussions](https://github.com/nirholas/erc8004-agent-creator/discussions)
+- [GitHub Discussions](https://github.com/Sperax/erc8004-agents/discussions)
 - [BNB Chain Discord](https://discord.gg/bnbchain)
 - [Ethereum Magicians - ERC-8004](https://ethereum-magicians.org/t/erc-8004-agent-identity/17213)
 

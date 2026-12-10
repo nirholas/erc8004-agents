@@ -5,7 +5,7 @@
 ## Installation
 
 ```bash
-go get github.com/nirholas/erc8004-agent-creator/sdks/go
+go get github.com/Sperax/erc8004-agents/sdks/go
 ```
 
 ## Quick Start
@@ -18,7 +18,7 @@ import (
     "fmt"
     "log"
 
-    erc8004 "github.com/nirholas/erc8004-agent-creator/sdks/go"
+    erc8004 "github.com/Sperax/erc8004-agents/sdks/go"
 )
 
 func main() {
@@ -53,7 +53,7 @@ agentID, err := client.Register(ctx, erc8004.RegisterOptions{
     Name:        "My Go Agent",
     Description: "Built with the Go SDK",
     Services: []erc8004.AgentService{
-        {Name: "A2A", Endpoint: "https://my-agent.example.com/a2a"},
+        {Type: "A2A", URL: "https://my-agent.example.com/a2a"},
     },
 })
 fmt.Printf("Agent #%d registered!\n", agentID)

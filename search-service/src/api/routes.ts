@@ -1,13 +1,19 @@
 /** REST API routes for the search service. */
 
 import { Hono } from "hono";
-import { z } from "zod";
 import type { AgentDatabase } from "../storage/database.js";
 import type { Cache } from "../storage/cache.js";
 import type { SearchEngine } from "../search/engine.js";
 import { filterAgents, type FilterOptions } from "../search/filters.js";
 import { rankResults } from "../search/ranking.js";
 import { getChain, getAllChains } from "../utils/chains.js";
+
+/** Parse a query integer, falling back to `fallback` and clamping to [min, max]. */
+function clampInt(raw: string | undefined, fallback: number, min: number, max: number): number {
+  const n = parseInt(raw ?? "", 10);
+  if (Number.isNaN(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
 
 export function createRoutes(
   db: AgentDatabase,
@@ -24,8 +30,8 @@ export function createRoutes(
     const service = c.req.query("service");
     const minRep = c.req.query("minReputation");
     const owner = c.req.query("owner");
-    const limit = Math.min(parseInt(c.req.query("limit") || "50"), 200);
-    const offset = parseInt(c.req.query("offset") || "0");
+    const limit = clampInt(c.req.query("limit"), 50, 1, 200);
+    const offset = clampInt(c.req.query("offset"), 0, 0, 100_000);
 
     const cacheKey = `search:${q}:${chain}:${service}:${minRep}:${owner}:${limit}:${offset}`;
     const cached = cache.get(cacheKey);
@@ -45,7 +51,7 @@ export function createRoutes(
       }
     }
     if (service) filters.service = service;
-    if (minRep) filters.minReputation = parseInt(minRep);
+    if (minRep && !Number.isNaN(parseInt(minRep))) filters.minReputation = parseInt(minRep);
     if (owner) filters.owner = owner;
 
     const filtered = filterAgents(
