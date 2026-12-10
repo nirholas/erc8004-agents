@@ -42,7 +42,7 @@ func main() {
 			fmt.Printf("  Name: %s\n", agent.Metadata.Name)
 			fmt.Printf("  Description: %s\n", agent.Metadata.Description)
 			for _, svc := range agent.Metadata.Services {
-				fmt.Printf("  Service: %s → %s\n", svc.Name, svc.Endpoint)
+				fmt.Printf("  Service: %s → %s\n", svc.Type, svc.URL)
 			}
 		}
 	}
